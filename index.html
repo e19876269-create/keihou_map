@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="行政法マップ">
+<meta name="theme-color" content="#0d1117">
+<title>行政法 マインドマップ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:#0d1117;color:#e6edf3;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",sans-serif;min-height:100vh;}
+.wrap{padding:24px 14px 80px;max-width:640px;margin:0 auto;}
+.header{text-align:center;margin-bottom:22px;}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px;}
+.dot{width:10px;height:10px;border-radius:50%;}
+h1{font-size:22px;font-weight:900;letter-spacing:1px;margin-bottom:6px;font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;}
+.subtitle{color:#7d8590;font-size:12px;}
+.stats{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+.stat-tag{border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;border:1px solid;}
+.search-wrap{position:relative;margin-bottom:18px;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#7d8590;pointer-events:none;}
+#searchInput{width:100%;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px 36px;color:#e6edf3;font-size:13px;outline:none;font-family:inherit;-webkit-appearance:none;}
+#searchInput:focus{border-color:#4a9eca;}
+#clearBtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#7d8590;cursor:pointer;font-size:16px;display:none;}
+.part-card{border-radius:10px;overflow:hidden;margin-bottom:12px;border:1px solid;border-top:3px solid;background:#1c2128;}
+.part-header{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;}
+.part-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid;}
+.part-title{font-size:15px;font-weight:700;font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;}
+.part-meta{font-size:11px;color:#7d8590;margin-top:2px;}
+.chevron{font-size:10px;transition:transform 0.25s;display:inline-block;flex-shrink:0;}
+.open .chevron{transform:rotate(90deg);}
+.part-body{border-top:1px solid #30363d;padding:8px 14px 14px;display:none;}
+.part-card.open .part-body{display:block;}
+.chapter{margin-bottom:6px;}
+.ch-header{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;cursor:pointer;user-select:none;border:1px solid;}
+.ch-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.ch-title{flex:1;font-size:13px;font-weight:600;font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;}
+.ch-count{font-size:11px;color:#7d8590;background:#0d1117;padding:1px 6px;border-radius:3px;flex-shrink:0;}
+.ch-chevron{font-size:9px;transition:transform 0.2s;display:inline-block;flex-shrink:0;}
+.chapter.open .ch-chevron{transform:rotate(90deg);}
+.ch-body{padding-left:14px;margin-top:4px;margin-left:8px;border-left:2px solid;display:none;}
+.chapter.open .ch-body{display:block;}
+.leaf{display:flex;gap:8px;padding:5px 8px;margin-bottom:3px;border-radius:5px;background:#21262d;font-size:11.5px;color:#cdd9e5;line-height:1.6;border-left:2px solid #30363d;}
+.leaf-icon{color:#484f58;margin-top:2px;flex-shrink:0;font-size:10px;}
+.search-result{background:#1c2128;border-radius:8px;padding:10px 14px;margin-bottom:10px;border-left:3px solid;border-top:1px solid;border-right:1px solid;border-bottom:1px solid;}
+.result-breadcrumb{font-size:11px;font-weight:600;margin-bottom:6px;}
+.no-results{text-align:center;color:#7d8590;margin-top:40px;font-size:14px;}
+.highlight{background:rgba(255,200,0,0.25);border-radius:2px;padding:0 1px;}
+footer{text-align:center;margin-top:40px;color:#3a4048;font-size:11px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="dots" id="dots"></div>
+    <h1>行政法 マインドマップ</h1>
+    <p class="subtitle" id="subtitle"></p>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="searchInput" placeholder="キーワード検索（例：処分性、原告適格、取消訴訟）" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <button id="clearBtn">✕</button>
+  </div>
+  <div id="content"></div>
+  <footer>予備試験 択一対策 · 行政法・行政事件訴訟法・国家賠償法準拠</footer>
+</div>
+<script>
+const PARTS = [
+  {
+    id:"soron", label:"行政法総論", color:"#2c8c5a", icon:"⚑",
+    chapters:[
+      { id:"s1", label:"行政法の基本原理", items:[
+        "法律による行政の原理：法律の優位・法律の留保(侵害留保説・権力留保説・全部留保説)",
+        "比例原則：目的と手段の均衡。必要性・相当性",
+        "信義則・権利濫用禁止：行政法への適用(判例認める)",
+        "平等原則：行政先例法・行政慣行への拘束",
+      ]},
+      { id:"s2", label:"行政行為（処分）", items:[
+        "行政行為の概念：公権力の行使による一方的な法的効果の発生",
+        "法律行為的行政行為：命令的行為(下命・禁止・許可・免除)・形成的行為(特許・認可・代理)",
+        "準法律行為的行政行為：確認・公証・通知・受理",
+        "行政行為の効力：公定力・不可争力・不可変更力・自力執行力",
+        "公定力：違法な行政行為も取消されるまでは有効とみなされる",
+        "附款：条件・期限・負担・取消権の留保・法律効果の一部除外",
+        "行政行為の瑕疵：無効(重大明白な瑕疵)と取消し可能の区別",
+        "無効と取消しの区別基準：重大性説・明白性説・明白性補充要件説(判例)",
+      ]},
+      { id:"s3", label:"行政裁量", items:[
+        "羁束行為と裁量行為：裁量行為→裁量の逸脱・濫用のみ司法審査(行訴30条)",
+        "裁量基準：行政規則として定立。自己拘束の原則",
+        "社会観念審査：著しく妥当性を欠く場合→裁量権の逸脱・濫用",
+        "判断代置審査：専門技術的事項以外は裁判所が独自判断",
+      ]},
+      { id:"s4", label:"行政指導・行政契約・行政計画", items:[
+        "行政指導(行手32〜36条)：任意の協力を求める非権力的作用。指導に従わないことを理由に不利益取扱い禁止",
+        "行政契約：法律の根拠なしに可能(原則)。平等原則・比例原則の拘束",
+        "行政計画：拘束的計画→法律の根拠必要。計画の変更→信頼保護の問題",
+      ]},
+    ]
+  },
+  {
+    id:"tetsu", label:"行政手続法", color:"#1a6b8a", icon:"✎",
+    chapters:[
+      { id:"t1", label:"申請に対する処分", items:[
+        "申請に対する審査・応答義務(7〜11条)：相当の期間内に処分",
+        "理由の提示(8条)：許認可の拒否処分→理由を示す義務",
+        "公聴会・意見公募手続(10条)",
+      ]},
+      { id:"t2", label:"不利益処分・意見陳述手続", items:[
+        "不利益処分の手続(13条〜)：聴聞(重大な不利益処分)・弁明の機会の付与",
+        "聴聞(15〜26条)：主宰者・当事者の権利・調書・報告書",
+        "理由の提示(14条)：不利益処分→書面による理由提示。理由不備→処分の違法",
+        "行政指導の方式(35条)：書面交付義務(相手方請求時)",
+        "意見公募手続(39〜45条)：命令等制定時に原則必要",
+      ]},
+    ]
+  },
+  {
+    id:"fufuku", label:"行政不服申立て", color:"#7d3c98", icon:"↩",
+    chapters:[
+      { id:"f1", label:"行政不服申立制度", items:[
+        "審査請求(2条〜)：処分庁の最上級行政庁たる審査庁に申立て",
+        "再調査の請求(5条の2)：処分庁に対する簡易手続。任意的前置",
+        "再審査請求(6条)：法律に定めがある場合のみ",
+        "審査請求期間：処分知った日から3ヶ月・処分日から1年(客観的期間)",
+        "裁決の種類：却下・棄却・認容。認容→取消し・変更・確認",
+        "執行停止(25条)：重大な損害を避けるための緊急の必要。原則申請主義",
+      ]},
+    ]
+  },
+  {
+    id:"sosho", label:"行政事件訴訟法", color:"#c0392b", icon:"⚖",
+    chapters:[
+      { id:"so1", label:"取消訴訟の訴訟要件", items:[
+        "処分性：公権力の行使として行われる公法上の行為。判例は拡張傾向",
+        "処分性の判例：医療法勧告(なし)・建築確認(あり)・保育所廃止条例(あり)",
+        "原告適格(9条)：法律上の利益を有する者。処分根拠法令の趣旨・目的で判断(9条2項)",
+        "原告適格の判例：主婦連ジュース訴訟(なし)・もんじゅ訴訟(あり範囲拡大)・小田急(あり)",
+        "被告適格(11条)：処分をした行政庁が所属する国・公共団体",
+        "出訴期間(14条)：処分知った日から6ヶ月・処分日から1年",
+        "不服申立前置主義：法律で定めた場合のみ。不服申立て→審査請求→取消訴訟",
+      ]},
+      { id:"so2", label:"取消訴訟の審理・判決", items:[
+        "職権証拠調べ(24条)：民訴と異なり職権で証拠調べ可",
+        "違法判断の基準時：処分時(通説・判例)",
+        "第三者効(32条)：取消判決は第三者に対してもその効力を有する(対世効)",
+        "拘束力(33条)：確定判決は関係行政庁を拘束。同一理由での再処分禁止",
+        "事情判決(31条)：違法だが取消しが公共の福祉に著しく支障→請求棄却・違法宣言",
+        "執行停止(25条)：回復困難な損害・緊急の必要。内閣総理大臣の異議制度(27条)",
+      ]},
+      { id:"so3", label:"その他の抗告訴訟・当事者訴訟", items:[
+        "無効等確認訴訟(3条4項)：重大明白な違法。補充性あり(36条)",
+        "不作為の違法確認訴訟(3条5項)：申請→相当期間内に処分なし",
+        "義務付け訴訟(3条6項)：申請型・非申請型。一定の処分をすべき旨命ずる",
+        "差止訴訟(3条7項)：重大な損害生じるおそれ・補充性。処分されることなしに",
+        "当事者訴訟(4条)：確認訴訟が近時重要視(在外邦人選挙権・医療給付)",
+        "民衆訴訟・機関訴訟：法律に定める場合のみ",
+      ]},
+    ]
+  },
+  {
+    id:"kokubai", label:"国家賠償・損失補償", color:"#e67e22", icon:"¥",
+    chapters:[
+      { id:"k1", label:"国家賠償法1条", items:[
+        "1条責任：公権力の行使に当たる公務員・職務行為・故意過失・違法・損害",
+        "「公権力の行使」：権力的作用に限らず非権力的作用・行政指導も含む(判例)",
+        "違法性：職務行為基準説(通説)。結果不法説(少数)",
+        "過失の客観化：当該行為の当時の知識・経験を有する標準的公務員を基準",
+        "代位責任説：国・公共団体が責任。公務員個人は原則責任負わない(判例)",
+        "求償権(1条2項)：故意または重大な過失がある場合→公務員に求償可",
+        "立法不作為・規制権限不行使：例外的に国賠責任あり(在外邦人選挙権・筑豊じん肺等)",
+      ]},
+      { id:"k2", label:"国家賠償法2条・損失補償", items:[
+        "2条責任：公の営造物の設置管理の瑕疵→無過失責任",
+        "設置管理の瑕疵：通常有すべき安全性を欠く状態。客観的概念",
+        "免責：不可抗力・予算制約は原則免責事由にならない(高知落石事件)",
+        "損失補償(憲29条3項)：適法な公権力の行使→財産上の特別の犠牲→補償",
+        "直接請求権：補償規定なき収用的効果→29条3項を直接根拠に請求可(判例)",
+        "補償の要否：特別犠牲の理論。侵害の対象・強度・予見可能性で判断",
+      ]},
+    ]
+  },
+];
+const totalChapters=PARTS.reduce((n,p)=>n+p.chapters.length,0);
+const totalItems=PARTS.reduce((n,p)=>n+p.chapters.reduce((m,c)=>m+c.items.length,0),0);
+document.getElementById('subtitle').textContent=`予備試験 択一対策 · ${PARTS.length}編 · ${totalChapters}章 · ${totalItems}項目収録`;
+const dotsEl=document.getElementById('dots');PARTS.forEach(p=>{const d=document.createElement('span');d.className='dot';d.style.background=p.color;dotsEl.appendChild(d);});
+const statsEl=document.getElementById('stats');PARTS.forEach(p=>{const cnt=p.chapters.reduce((n,c)=>n+c.items.length,0);const tag=document.createElement('div');tag.className='stat-tag';tag.style.color=p.color;tag.style.background=p.color+'15';tag.style.borderColor=p.color+'40';tag.innerHTML=p.label+`<span style="color:#7d8590;font-weight:400;margin-left:4px">${cnt}項目</span>`;statsEl.appendChild(tag);});
+function renderParts(parts){const content=document.getElementById('content');content.innerHTML='';parts.forEach((part,pi)=>{const totalIt=part.chapters.reduce((n,c)=>n+c.items.length,0);const card=document.createElement('div');card.className='part-card';card.style.borderColor=part.color+'40';card.style.borderTopColor=part.color;if(pi===0)card.classList.add('open');card.innerHTML=`<div class="part-header"><div class="part-icon" style="background:${part.color}22;border-color:${part.color}55;color:${part.color}">${part.icon}</div><div style="flex:1"><div class="part-title" style="color:${part.color}">${part.label}</div><div class="part-meta">${part.chapters.length}章 · ${totalIt}項目</div></div><span class="chevron" style="color:${part.color}">▶</span></div><div class="part-body"></div>`;const header=card.querySelector('.part-header');const body=card.querySelector('.part-body');part.chapters.forEach(ch=>{const chDiv=document.createElement('div');chDiv.className='chapter';const chHeader=document.createElement('div');chHeader.className='ch-header';chHeader.style.background=part.color+'0d';chHeader.style.borderColor=part.color+'28';chHeader.innerHTML=`<span class="ch-dot" style="background:${part.color}"></span><span class="ch-title" style="color:#e6edf3">${ch.label}</span><span class="ch-count">${ch.items.length}</span><span class="ch-chevron" style="color:${part.color}">▶</span>`;const chBody=document.createElement('div');chBody.className='ch-body';chBody.style.borderLeftColor=part.color+'30';ch.items.forEach(item=>{const leaf=document.createElement('div');leaf.className='leaf';leaf.innerHTML=`<span class="leaf-icon">◆</span><span>${item}</span>`;chBody.appendChild(leaf);});chHeader.addEventListener('click',()=>{chDiv.classList.toggle('open');chHeader.style.background=chDiv.classList.contains('open')?part.color+'18':part.color+'0d';chHeader.style.borderColor=chDiv.classList.contains('open')?part.color+'50':part.color+'28';chHeader.querySelector('.ch-title').style.color=chDiv.classList.contains('open')?part.color:'#e6edf3';});chDiv.appendChild(chHeader);chDiv.appendChild(chBody);body.appendChild(chDiv);});header.addEventListener('click',()=>card.classList.toggle('open'));content.appendChild(card);});}
+renderParts(PARTS);
+const searchInput=document.getElementById('searchInput');const clearBtn=document.getElementById('clearBtn');
+function highlight(t,q){if(!q)return t;return t.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark class="highlight">$1</mark>');}
+function doSearch(query){const content=document.getElementById('content');if(!query.trim()){renderParts(PARTS);return;}const q=query.toLowerCase();const results=[];PARTS.forEach(part=>{part.chapters.forEach(ch=>{const matched=ch.items.filter(i=>i.toLowerCase().includes(q));if(matched.length>0)results.push({part,ch,matched});});});content.innerHTML='';if(!results.length){content.innerHTML=`<div class="no-results">「${query}」に一致する項目が見つかりませんでした</div>`;return;}results.forEach(r=>{const div=document.createElement('div');div.className='search-result';div.style.cssText=`border-left-color:${r.part.color};border-top-color:${r.part.color}30;border-right-color:${r.part.color}30;border-bottom-color:${r.part.color}30;`;let html=`<div class="result-breadcrumb" style="color:${r.part.color}">${r.part.label} › ${r.ch.label}</div>`;r.matched.forEach(i=>{html+=`<div class="leaf"><span class="leaf-icon">◆</span><span>${highlight(i,query)}</span></div>`;});div.innerHTML=html;content.appendChild(div);});}
+searchInput.addEventListener('input',()=>{clearBtn.style.display=searchInput.value?'block':'none';doSearch(searchInput.value);});
+clearBtn.addEventListener('click',()=>{searchInput.value='';clearBtn.style.display='none';renderParts(PARTS);});
+</script>
+</body>
+</html>
